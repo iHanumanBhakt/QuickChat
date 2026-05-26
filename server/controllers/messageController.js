@@ -2,6 +2,7 @@ import Message from "../models/Messages.js";
 import User from "../models/User.js";
 import cloudinary from "../lib/cloudinary.js";
 import { io, userSocketMap } from "../server.js";
+import { handleGeminiCopilot } from "./geminiController.js";
 
 // Get users that the logged in user has chatted with
 export const getUsersForSidebar = async (req, res) => {
@@ -110,11 +111,13 @@ const isCloudinaryConfigured = () => {
 // Send message to selected user
 export const sendMessage = async (req, res) => {
   try {
-    const { text, image } = req.body;
+    const { text, image, video } = req.body;
     const receiverId = req.params.id;
     const senderId = req.user._id;
 
     let imageUrl;
+    let videoUrl;
+
     if (image) {
       if (!isCloudinaryConfigured()) {
         return res.status(503).json({
@@ -135,18 +138,45 @@ export const sendMessage = async (req, res) => {
       }
     }
 
+    if (video) {
+      if (!isCloudinaryConfigured()) {
+        return res.status(503).json({
+          success: false,
+          message:
+            "Cloudinary is not configured. Add Cloudinary credentials to server .env to support video uploads.",
+        });
+      }
+      try {
+        const uploadResponse = await cloudinary.uploader.upload(video, {
+          resource_type: "video",
+        });
+        videoUrl = uploadResponse.secure_url;
+      } catch (uploadError) {
+        console.error("Cloudinary video upload error:", uploadError.message);
+        return res.status(400).json({
+          success: false,
+          message: "Video upload failed. Check your Cloudinary settings in .env",
+        });
+      }
+    }
+
     const newMessage = await Message.create({
       senderId,
       receiverId,
       text,
       image: imageUrl,
+      video: videoUrl,
     });
 
     // Emit the new message to the receiver's socket
     const receiverSocketId = userSocketMap[receiverId];
-
     if (receiverSocketId) {
       io.to(receiverSocketId).emit("newMessage", newMessage);
+    }
+
+    // AI Copilot Trigger: Check if message starts with '@gemini' or is a direct chatbot session
+    if (receiverId === "660000000000000000000000" || (text && text.trim().toLowerCase().startsWith("@gemini"))) {
+      handleGeminiCopilot(text, senderId, receiverId);
     }
 
     res.json({ success: true, newMessage });
@@ -155,3 +185,5 @@ export const sendMessage = async (req, res) => {
     res.json({ success: false, message: error.message });
   }
 };
+
+

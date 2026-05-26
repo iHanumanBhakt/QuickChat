@@ -6,11 +6,18 @@ import { AuthContext } from "../../context/AuthContext";
 const RightSidebar = () => {
   const { selectedUser, messages } = useContext(ChatContext);
   const { logout, onlineUsers } = useContext(AuthContext);
-  const [msgImages, setMsgImages] = useState([]);
+  const [msgMedia, setMsgMedia] = useState([]);
 
-  // Get all the images from the messages and set them to state
+  // Get all the images and videos from the messages and set them to state
   useEffect(() => {
-    setMsgImages(messages.filter((msg) => msg.image).map((msg) => msg.image));
+    setMsgMedia(
+      messages
+        .filter((msg) => msg.image || msg.video)
+        .map((msg) => ({
+          url: msg.image || msg.video,
+          type: msg.image ? "image" : "video",
+        }))
+    );
   }, [messages]);
 
   return (
@@ -40,13 +47,17 @@ const RightSidebar = () => {
         <div className="px-5 text-xs">
           <p>Media</p>
           <div className="mt-2 max-h-[200px] overflow-y-scroll grid grid-cols-2 gap-4 opacity-80">
-            {msgImages.map((url, index) => (
+            {msgMedia.map((media, index) => (
               <div
                 key={index}
-                onClick={() => window.open(url)}
-                className="cursor-pointer rounded"
+                onClick={() => window.open(media.url)}
+                className="cursor-pointer rounded relative aspect-square flex items-center justify-center bg-black/20 overflow-hidden"
               >
-                <img src={url} alt="image" className="h-full rounded-md" />
+                {media.type === "image" ? (
+                  <img src={media.url} alt="image" className="h-full w-full object-cover rounded-md" />
+                ) : (
+                  <video src={media.url} className="h-full w-full object-cover rounded-md" muted />
+                )}
               </div>
             ))}
           </div>

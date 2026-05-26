@@ -6,10 +6,16 @@ import {
   markMessageAsSeen,
   sendMessage,
 } from "../controllers/messageController.js";
+import {
+  getChatSuggestions,
+  polishMessageText,
+} from "../controllers/geminiController.js";
 
 const messageRouter = express.Router();
 
 messageRouter.get("/users", protectRoute, getUsersForSidebar);
+messageRouter.get("/suggestions/:id", protectRoute, getChatSuggestions);
+messageRouter.post("/polish", protectRoute, polishMessageText);
 messageRouter.get("/:id", protectRoute, getMessages);
 messageRouter.put("/mark/:id", protectRoute, markMessageAsSeen);
 messageRouter.post("/send/:id", protectRoute, sendMessage);

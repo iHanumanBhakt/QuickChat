@@ -119,6 +119,34 @@ const Sidebar = () => {
       )}
 
       <div className="flex flex-col">
+        {/* Pinned Gemini AI Assistant */}
+        <div
+          onClick={() => {
+            setSelectedUser({
+              _id: "660000000000000000000000",
+              fullName: "Gemini AI 🌟",
+              profilePic: "",
+              bio: "AI Assistant. Chat directly with me!",
+              isBot: true,
+            });
+          }}
+          className={`relative flex items-center gap-2 p-2 pl-4 rounded cursor-pointer max-sm:text-sm border-b border-violet-500/10 mb-2 bg-gradient-to-r from-violet-600/10 to-indigo-600/10 hover:from-violet-600/20 hover:to-indigo-600/20 transition ${
+            selectedUser?._id === "660000000000000000000000" && "bg-gradient-to-r from-violet-600/30 to-indigo-600/30 border-l-2 border-violet-500"
+          }`}
+        >
+          <div className="w-[35px] h-[35px] rounded-full bg-gradient-to-tr from-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5 text-violet-100 animate-pulse">
+              <path fillRule="evenodd" d="M10.868 2.884c-.321-.772-1.415-.772-1.736 0l-1.83 4.401-4.753.381c-.833.067-1.171 1.107-.536 1.651l3.62 3.102-1.106 4.637c-.194.813.691 1.456 1.405 1.02L10 15.591l4.069 2.485c.713.436 1.598-.207 1.404-1.02l-1.106-4.637 3.62-3.102c.635-.544.297-1.584-.536-1.65l-4.752-.382-1.831-4.401z" clipRule="evenodd" />
+            </svg>
+          </div>
+          <div className="flex-1 flex flex-col leading-5">
+            <p className="font-semibold text-violet-300 flex items-center gap-1.5">
+              Gemini AI <span className="text-[10px] bg-violet-600/40 text-violet-200 px-1.5 py-0.5 rounded-full font-light">Bot</span>
+            </p>
+            <span className="text-violet-400 text-xs">Always Active</span>
+          </div>
+        </div>
+
         {users.map((user, index) => {
           const isFriend = friends.some((friend) => friend._id === user._id);
           const isPending = outgoingRequests.some((req) => req._id === user._id);

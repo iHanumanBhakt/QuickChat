@@ -14,7 +14,9 @@ const messageSchema = new mongoose.Schema(
     },
     text: { type: String },
     image: { type: String },
+    video: { type: String },
     seen: { type: Boolean, default: false },
+    isAI: { type: Boolean, default: false },
   },
   { timestamps: true }
 );
